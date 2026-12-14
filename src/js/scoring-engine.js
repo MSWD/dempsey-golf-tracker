@@ -159,7 +159,7 @@ function entryRawScore(entry) {
 
 // A Score Only entry has no hole-level data to run the minimum-holes check against — there's no
 // way to tell how many holes a bare total covers — so entering any total at all is what "counts"
-// in that mode. Only By Hole entries go through the real MIN_HOLES_FOR_VALID_ROUND check.
+// in that mode. Only By Hole entries go through the real MIN_HOLES_FOR_MATCH_SCORE check.
 function entryIsValid(entry) {
   return entry.holeScores ? isValidRound(entry.holeScores) : entry.totalScore != null;
 }

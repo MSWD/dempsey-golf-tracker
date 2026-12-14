@@ -395,9 +395,11 @@ iPad.
 
 ## Backlog / deliberately deferred
 
-- **Exact minimum-holes-for-valid-round number.** Currently `5` in `scoring-engine.js`
-  (`MIN_HOLES_FOR_VALID_ROUND`) — coach is confirming the OHSAA rule, may be `6`. Change that one
-  constant once confirmed.
+- **~~Exact minimum-holes-for-valid-round number.~~ Resolved.** Confirmed as `6` for an official
+  match (`MIN_HOLES_FOR_MATCH_SCORE` in `scoring-engine.js`). Separately, only full 9-hole rounds
+  (`HOLES_FOR_COMPLETE_ROUND`) feed the season rolling average, personal best, and rounds count —
+  a 6-hole match counts for that day's team score but not the season average. See
+  `architecture.md`'s scoring rules.
 - **Tournament mode (Phase 3).** Up to ~20 teams, boys/girls flights, team + individual rankings,
   flight medalists. Explicitly deferred until the coach supplies exact rules — see
   `prompts/PROJECT_BRIEF.md`.
@@ -415,5 +417,33 @@ iPad.
   full per-hole putts breakdown — but what that marker should *do* to the rank/rolling-average
   putts math isn't decided yet (exclude the round's putts from stats entirely? show it but flag it
   in the UI? something else?). Needs a real design pass before building — bundle with
-  `MIN_HOLES_FOR_VALID_ROUND` / incomplete-round logic since it's the same "how much of this round
+  `MIN_HOLES_FOR_MATCH_SCORE` / `isCompleteRound` logic in `scoring-engine.js` since it's the same "how much of this round
   actually counts" problem.
+- **Concept: hosted multi-team platform — shared scheduling, cross-team scoring, coach
+  communication (long-term, not scoped).** Raised as an idea, not a commitment. Today each team's
+  data lives in its own coach's browser (`localStorage`) and only leaves it via the published
+  `latest.json` snapshot, so teams have no live connection to each other. Middle school coaches
+  currently juggle Google Calendar, spreadsheets, email, text, and phone calls to set tentative
+  schedules and keep changes in sync with the other coach, the athletic department, and bus
+  schedules (which the schools handle). Idea: if opponents are also on the app, a shared
+  back end could cover:
+  1. **Scheduling** — propose/confirm/reschedule matches between enrolled teams, one source of
+     truth instead of parallel calendars.
+  2. **Shared scoring** — when both teams are enrolled, one team's entered scores show up for the
+     opponent automatically (today each coach re-keys the opposing team's scores, or uses Score
+     Only mode).
+  3. **Coach-to-coach communication** — replace the email/text/phone mix with in-app threads tied
+     to a specific match.
+  4. **Event types beyond 1v1** — head-to-head and tri-matches are handled today; tournaments
+     (18-hole events, anywhere from ~3–4 up to 18+ teams per boys/girls division) would be a
+     much bigger model. Overlaps the "Tournament mode (Phase 3)" item above.
+
+  This would be a large architectural shift: it means moving off the localStorage-first,
+  static-hosting design (see "Why localStorage + JSON export/import instead of a database" and
+  "Why path-based multi-team hosting…" above) to a hosted back end with a real database and
+  per-user accounts — GCP was floated. It also revisits how admin rights work (currently
+  `teams.json`, operator-edited) and the "abbreviate names before anything public" privacy
+  decision, since cross-team data sharing means student data crossing team boundaries. Possible
+  business angle, also just a thought: a hosted tier could drive adoption (solves a real pain
+  point for coaches) and paid features could fund platform costs. Intent is to iterate on this
+  over the next few months, not build it now; nothing here changes the current app.
